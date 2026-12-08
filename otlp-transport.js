@@ -25,7 +25,11 @@ class OTLPTransport extends Transport {
         scopeLogs: [{
           scope: { name: 'winston-logger' },
           logRecords: [{
-            timeUnixNano: Date.now() * 1e6,
+            ...(info.trace_id && info.span_id ? {
+              traceId: info.trace_id,
+              spanId: info.span_id,
+            } : {}),
+            timeUnixNano: (BigInt(Date.now()) * 1000000n).toString(),
             severityText: info.level,
             body: { stringValue: info.message },
             attributes: Object.entries(info).map(([k, v]) => ({
